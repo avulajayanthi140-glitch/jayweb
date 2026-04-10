@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Memories | Jay & Jaya </title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Kalam:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #fdf6e3;
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            font-family: 'Kalam', cursive;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden; 
+        }
+
+        /* --- LOCK SCREEN STYLES --- */
+        #lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #fdf6e3;
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+
+        #lock-screen h1 { font-family: 'Caveat', cursive; font-size: 4rem; color: #d2691e; margin-bottom: 10px; text-align: center; }
+        #lock-screen p { font-size: 1.5rem; margin-bottom: 30px; color: #666; text-align: center; }
+        .password-box { display: flex; gap: 10px; margin-top: 15px; }
+        #lock-screen input { padding: 10px 15px; font-size: 1.2rem; font-family: 'Kalam', cursive; border: 2px dashed #d2691e; border-radius: 5px; outline: none; background: rgba(255,255,255,0.8); }
+        #lock-screen button.unlock-btn { background-color: #d2691e; color: white; border: none; padding: 10px 20px; font-family: 'Caveat', cursive; font-size: 1.5rem; cursor: pointer; border-radius: 5px; transition: background 0.3s; }
+        #lock-screen button.unlock-btn:hover { background-color: #a0522d; }
+        #error-msg { color: #c0392b; margin-top: 15px; font-size: 1.2rem; display: none; }
+
+        /* --- GENERAL PAGE LAYOUT STYLES --- */
+        #scrapbook-content, #games-content, #story-content, #slambook-content, #jay-slambook-content, #meetup-content, #gallery-content { display: none; width: 100%; flex-direction: column; align-items: center; padding-bottom: 50px; animation: fadeIn 0.8s ease; }
+        header { text-align: center; margin-bottom: 20px; margin-top: 20px; }
+        header h1 { font-family: 'Caveat', cursive; font-size: 4.5rem; color: #d2691e; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        header p { font-size: 1.5rem; color: #666; margin-top: 5px; }
+
+        .nav-button { background-color: #c0392b; color: white; border: 2px dashed #fff; padding: 10px 20px; font-family: 'Caveat', cursive; font-size: 1.5rem; cursor: pointer; border-radius: 10px; transition: transform 0.3s, background 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.2); margin: 5px; }
+        .nav-button:hover { transform: scale(1.05); }
+        .nav-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 20px; margin-bottom: 20px; max-width: 900px; }
+
+        /* --- BIRTHDAY COUNTDOWN STYLES --- */
+        .countdown-container { position: relative; background: #fff9e6; border: 2px dashed #e67e22; padding: 15px 30px; border-radius: 10px; margin-bottom: 30px; text-align: center; box-shadow: 2px 4px 10px rgba(0,0,0,0.1); transform: rotate(-1deg); }
+        .countdown-container h3 { font-family: 'Caveat', cursive; font-size: 2rem; color: #d35400; margin: 0 0 10px 0; padding: 0 30px; }
+        .time-blocks { display: flex; gap: 15px; justify-content: center; }
+        .time-box { background: #d2691e; color: white; padding: 10px; border-radius: 5px; min-width: 60px; display: flex; flex-direction: column; align-items: center; font-family: 'Courier New', Courier, monospace; font-weight: bold; }
+        .time-box span { font-size: 1.8rem; }
+        .time-box small { font-family: 'Kalam', cursive; font-size: 1rem; margin-top: -5px; }
+        .edit-timer-btn { position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 1.5rem; cursor: pointer; transition: transform 0.2s; }
+        .edit-timer-btn:hover { transform: scale(1.2); }
+
+        #timer-edit-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; }
+        .timer-edit-box { background: #fffdf8; padding: 30px; border-radius: 15px; text-align: center; border: 3px dashed #d2691e; width: 90%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .timer-edit-box h3 { font-family: 'Caveat', cursive; font-size: 2.5rem; color: #d2691e; margin-top: 0; }
+        .timer-edit-input { width: 90%; padding: 10px; font-size: 1.1rem; font-family: 'Kalam', cursive; border: 2px solid #ccc; border-radius: 8px; margin-bottom: 15px; outline: none; }
+        .timer-edit-input:focus { border-color: #d2691e; }
+        .timer-action-btn { background-color: #d2691e; color: white; border: none; padding: 8px 20px; font-family: 'Caveat', cursive; font-size: 1.5rem; cursor: pointer; border-radius: 5px; margin: 5px; transition: 0.3s; }
+        .timer-action-btn.cancel { background-color: #7f8c8d; }
+
+        /* --- INDIVIDUAL FIGHTS & SORRYS STYLES --- */
+        .stats-container { display: flex; gap: 30px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; width: 90%; max-width: 850px; }
+        .stat-card { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 3px 6px 15px rgba(0,0,0,0.08); flex: 1; min-width: 300px; position: relative; }
+        .jaya-card { border: 2px dashed #e84393; transform: rotate(-1deg); }
+        .jaya-card h3 { color: #e84393; }
+        .jaya-card .counter-controls button { background: #fd79a8; }
+        .jaya-card .counter-controls button:hover { background: #e84393; }
+        .jay-card { border: 2px dashed #0984e3; transform: rotate(1deg); }
+        .jay-card h3 { color: #0984e3; }
+        .jay-card .counter-controls button { background: #74b9ff; }
+        .jay-card .counter-controls button:hover { background: #0984e3; }
+        .stat-card h3 { margin: 0 0 20px 0; font-family: 'Caveat', cursive; font-size: 2.5rem; text-align: center; border-bottom: 1px dashed #ccc; padding-bottom: 10px; }
+        .stat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 1.4rem; font-family: 'Kalam', cursive; }
+        .counter-controls { display: flex; align-items: center; gap: 15px; }
+        .counter-controls button { border: none; width: 35px; height: 35px; font-size: 1.5rem; cursor: pointer; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .counter-controls span { font-size: 1.8rem; font-family: 'Courier New', Courier, monospace; font-weight: bold; min-width: 35px; text-align: center; }
+
+        /* --- PAPER & PLASTER MEMORY CARDS (NEW CREATIVE DESIGN) --- */
+        .scrapbook-grid { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 40px; 
+            justify-content: center; 
+            max-width: 1000px; 
+            margin-top: 20px;
+        }
+
+        .memory-card { 
+            background-color: #fdfaf0; /* Light creamy notebook paper */
+            /* Creates ruled lines like a notebook */
+            background-image: repeating-linear-gradient(transparent, transparent 29px, #e8e0cc 30px);
+            background-attachment: local;
+            width: 300px; 
+            padding: 35px 25px 25px 25px; /* Extra top padding for the plaster tape */
+            box-shadow: 4px 6px 15px rgba(0,0,0,0.15), inset 0 0 10px rgba(0,0,0,0.02); 
+            position: relative; 
+            border-radius: 2px 2px 10px 10px; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease; 
+            cursor: default; 
+            display: flex; 
+            flex-direction: column; 
+            border: 1px solid #f0e8d5;
+        }
+
+        /* Scatter the paper cards naturally */
+        .memory-card:nth-child(odd) { transform: rotate(-2deg); }
+        .memory-card:nth-child(even) { transform: rotate(2deg); }
+        .memory-card:nth-child(3n) { transform: rotate(-1deg); }
+
+        .memory-card:hover { 
+            transform: scale(1.05) rotate(0deg); 
+            box-shadow: 8px 12px 25px rgba(0,0,0,0.2);
+            z-index: 10; 
+        }
+
+        /* Realistic Plaster / Tape Effect */
+        .memory-card::before { 
+            content: ''; 
+            position: absolute; 
+            top: -15px; 
+            left: 50%; 
+            transform: translateX(-50%) rotate(-3deg); 
+            width: 120px; 
+            height: 35px; 
+            background-color: rgba(245, 245, 245, 0.6); 
+            background-image: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.8), rgba(255,255,255,0.2)); 
+            border: 1px solid rgba(0,0,0,0.05); 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1), inset 0 0 5px rgba(255,255,255,0.5); 
+            backdrop-filter: blur(2px); /* Makes it look like real translucent tape */
+            z-index: 5; 
+        }
+        .memory-card:nth-child(even)::before { transform: translateX(-50%) rotate(4deg); }
+        .memory-card:nth-child(3n)::before { transform: translateX(-40%) rotate(-2deg); }
+
+        .memory-date { 
+            font-family: 'Caveat', cursive; 
+            font-size: 2.2rem; 
+            color: #c0392b; 
+            margin-bottom: 10px; 
+            text-align: center;
+            border-bottom: 2px dashed #e8e0cc; 
+            padding-bottom: 5px; 
+            line-height: 1.2;
+        }
+
+        .memory-text { 
+            font-size: 1.3rem; 
+            line-height: 30px; /* Perfectly aligns with the notebook lines */
+            color: #2c3e50; /* Dark ink color */
+            flex-grow: 1; 
+            padding-top: 5px;
+        }
+
+        /* Polaroid Style Images inside the Paper */
+        .memory-img { 
+            width: 90%; 
+            height: auto; 
+            border-radius: 2px; 
+            margin: 10px auto 15px auto; 
+            display: block;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); 
+            border: 6px solid #fff; 
+            border-bottom: 25px solid #fff; /* White bottom for polaroid effect */
+            box-sizing: border-box; 
+            transform: rotate(-2deg);
+        }
+        .memory-card:nth-child(even) .memory-img { transform: rotate(2deg); }
+
+        /* --- DIARY BOOK STYLES (Scrapbook Page) --- */
+        .diary-book { background: #fffdf8; border: 2px solid #d2691e; border-radius: 8px; padding: 40px 40px 40px 60px; margin: 20px auto 50px auto; max-width: 800px; width: 90%; box-shadow: 5px 5px 15px rgba(0,0,0,0.1); position: relative; min-height: 200px; box-sizing: border-box; }
+        .diary-book::before { content: ''; position: absolute; top: 0; bottom: 0; left: 30px; width: 3px; background: rgba(210, 105, 30, 0.4); }
+        .diary-book::after { content: ''; position: absolute; top: 0; bottom: 0; left: 38px; width: 1px; background: rgba(210, 105, 30, 0.2); }
+        .diary-cover { text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; min-height: 250px; }
+        .diary-cover-icon { font-size: 4rem; margin-bottom: 10px; }
+        .diary-cover p { font-size: 1.3rem; color: #666; margin-bottom: 20px; }
+        .diary-password-box { display: flex; gap: 10px; justify-content: center; }
+        .diary-password-box input { padding: 8px 12px; font-size: 1.1rem; font-family: 'Kalam', cursive; border: 2px dashed #c0392b; border-radius: 5px; outline: none; width: 150px; }
+        .diary-password-box button { background-color: #c0392b; color: white; border: none; padding: 8px 15px; font-family: 'Caveat', cursive; font-size: 1.2rem; cursor: pointer; border-radius: 5px; transition: background 0.3s; }
+        .diary-password-box button:hover { background-color: #96281e; }
+        #diary-error-msg, #jay-slambook-error-msg { color: #c0392b; margin-top: 10px; font-size: 1.1rem; display: none; }
+        #diary-content { display: none; animation: fadeIn 1s; }
+        .diary-title { font-family: 'Caveat', cursive; font-size: 3.5rem; color: #c0392b; text-align: center; margin-top: 0; margin-bottom: 20px; }
+        .diary-paragraph { font-size: 1.3rem; line-height: 1.8; margin-bottom: 20px; text-indent: 40px; color: #444; text-align: justify; }
+
+        /* --- THE STORY CHAPTER STYLES --- */
+        .story-container { max-width: 800px; width: 90%; margin-top: 20px; display: flex; flex-direction: column; gap: 25px; transition: all 0.3s; }
+        .story-section { background: rgba(255, 255, 255, 0.9); padding: 30px; border-radius: 15px; border: 2px dashed #d2691e; box-shadow: 3px 6px 15px rgba(0,0,0,0.1); text-align: center; }
+        .story-section.highlight-section { background: #fff9e6; border-color: #e84393; }
+        .story-section h3 { font-family: 'Caveat', cursive; font-size: 2.8rem; color: #c0392b; margin-top: 0; border-bottom: 2px dashed #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        .story-section p { font-size: 1.3rem; line-height: 1.8; color: #444; margin-bottom: 15px; }
+        .story-quote { font-family: 'Caveat', cursive; font-size: 1.6rem; color: #d2691e; background: #fff; padding: 5px 15px; border-radius: 10px; display: inline-block; margin: 10px 0; border-left: 4px solid #d2691e; box-shadow: 1px 2px 5px rgba(0,0,0,0.05); }
+        .story-highlight { font-weight: bold; color: #e84393; font-family: 'Caveat', cursive; font-size: 1.8rem; display: block; margin-top: 10px; }
+        
+        .editing-mode { border: 3px solid #3498db !important; padding: 15px; background: rgba(255,255,255,0.95); border-radius: 10px; }
+        .editing-mode:focus { outline: none; box-shadow: 0 0 15px rgba(52, 152, 219, 0.5); }
+        .edit-story-btn { background-color: #3498db; color: white; border: none; padding: 10px 20px; font-family: 'Caveat', cursive; font-size: 1.5rem; cursor: pointer; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); margin-bottom: 10px; }
+        .edit-story-btn.saving { background-color: #2ecc71; }
+
+        /* --- GALLERY STYLES (NEW) --- */
+        .gallery-upload-card { background: rgba(255,255,255,0.9); padding: 25px; border-radius: 15px; width: 90%; max-width: 600px; margin-bottom: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border: 2px dashed #00b894; text-align: center; }
+        .gallery-upload-card input[type="file"] { margin-bottom: 15px; font-family: 'Kalam', cursive; font-size: 1.1rem; }
+        .gallery-upload-card select, .gallery-upload-card input[type="text"] { width: 90%; padding: 10px; font-family: 'Kalam', cursive; font-size: 1.2rem; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 15px; outline: none; }
+        .gallery-upload-card select:focus, .gallery-upload-card input[type="text"]:focus { border-color: #00b894; }
+        .gallery-upload-btn { background-color: #00b894; color: white; border: none; padding: 10px 25px; font-family: 'Caveat', cursive; font-size: 1.5rem; cursor: pointer; border-radius: 5px; transition: background 0.3s; width: 100%; }
+        .gallery-upload-btn:hover { background-color: #008f73; }
+        
+        .gallery-grid { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; max-width: 1000px; width: 100%; }
+        .photo-card { background: #fff; width: 280px; padding: 15px; padding-bottom: 25px; box-shadow: 3px 5px 15px rgba(0,0,0,0.15); position: relative; border-radius: 2px; text-align: center; transition: transform 0.3s ease; }
+        .photo-card:hover { transform: scale(1.05); z-index: 10; }
+        .photo-card::before { content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 80px; height: 25px; background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 2; }
+        .photo-card img { width: 100%; height: 250px; object-fit: cover; border: 1px solid #eee; margin-bottom: 10px; }
+        .photo-caption { font-size: 1.3rem; color: #333; line-height: 1.4; }
+        .photo-tag { display: inline-block; background: #e1b382; color: #fff; padding: 3px 10px; border-radius: 15px; font-size: 0.9rem; margin-bottom: 5px; font-family: 'Courier New', Courier, monospace; }
+
+        /* --- SLAM BOOK STYLES --- */
+        .slam-form-card { background: rgba(255,255,255,0.9); padding: 30px; border-radius: 15px; width: 90%; max-width: 600px; margin-bottom: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .jayanthi-theme { border: 2px dashed #8e44ad; }
+        .jayanthi-theme h3 { color: #8e44ad; }
+        .jayanthi-theme .slam-field label { color: #8e44ad; }
+        .jayanthi-theme .slam-btn { background-color: #8e44ad; }
+        .jay-theme { border: 2px dashed #0984e3; }
+        .jay-theme h3 { color: #0984e3; }
+        .jay-theme .slam-field label { color: #0984e3; }
+        .jay-theme .slam-btn { background-color: #0984e3; }
+        .slam-field { display: flex; flex-direction: column; text-align: left; margin-bottom: 15px; }
+        .slam-field label { font-family: 'Caveat', cursive; font-size: 1.8rem; margin-bottom: 5px; }
+        .slam-field input, .slam-field textarea { font-family: 'Kalam', cursive; font-size: 1.2rem; padding: 10px; border: 1px solid #ccc; border-radius: 5px; outline: none; resize: none; background: #fdf6e3; }
+        .slam-btn { color: white; border: none; padding: 10px 25px; font-family: 'Caveat', cursive; font-size: 1.5rem; cursor: pointer; border-radius: 5px; transition: background 0.3s; width: 100%; margin-top: 10px; }
+        .slam-entries-grid { display: flex; flex-direction: column; gap: 20px; width: 90%; max-width: 600px; align-items: center; }
+        .slam-entry { background: #fff; width: 100%; padding: 25px; border-radius: 10px; box-shadow: 2px 4px 10px rgba(0,0,0,0.1); text-align: left; box-sizing: border-box; }
+        .jayanthi-theme .slam-entry { border-left: 5px solid #8e44ad; }
+        .jay-theme .slam-entry { border-left: 5px solid #0984e3; }
+        .slam-entry-date { font-family: 'Courier New', Courier, monospace; color: #888; font-size: 0.9rem; border-bottom: 1px dashed #eee; padding-bottom: 5px; margin-bottom: 10px; }
+        .slam-answer { font-size: 1.2rem; margin-bottom: 10px; }
+        .slam-answer strong { font-family: 'Caveat', cursive; font-size: 1.5rem; display: block; }
+        
+        /* --- COMMENTS SECTION --- */
+        .comments-section { margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px; width: 100%; box-sizing: border-box; }
+        .comment-list { max-height: 100px; overflow-y: auto; margin-bottom: 10px; text-align: left; font-size: 1rem; display: flex; flex-direction: column; gap: 5px; }
+        .comment-item { background: rgba(255,255,255,0.5); padding: 6px 10px; border-radius: 5px; border-left: 3px solid #d2691e; word-wrap: break-word; }
+        .comment-input-area { display: flex; gap: 5px; }
+        .comment-input-area input { flex-grow: 1; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-family: 'Kalam', cursive; outline: none; background: #fff; }
+        .comment-input-area button { background: #d2691e; color: white; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-family: 'Caveat', cursive; font-size: 1.1rem; }
+        .comment-input-area button:hover { background: #c0392b; }
+
+        /* --- SURPRISE ENVELOPE STYLES --- */
+        .envelope-card { background: #e1b382 !important; background-image: none !important; text-align: center; cursor: pointer; border: 2px dashed #fff !important; }
+        .envelope-card .memory-text { display: none; font-size: 1.3rem; color: #fff; margin-top: 20px; line-height: 1.4; }
+        .envelope-card.opened { background: #c0392b !important; transform: rotate(0deg) scale(1.05); }
+        .envelope-card.opened .tap-hint { display: none; }
+        .envelope-card.opened .memory-text { display: block; animation: fadeIn 1s; }
+        .tap-hint { font-family: 'Caveat', cursive; font-size: 2rem; color: #fff; margin-top: 40px; margin-bottom: 40px; }
+
+        /* --- ADD MEMORY SECTION --- */
+        .add-memory-section { margin-top: 60px; background: rgba(255, 255, 255, 0.8); padding: 30px; border-radius: 10px; border: 2px dashed #d2691e; width: 90%; max-width: 600px; text-align: center; box-sizing: border-box; margin-bottom: 20px; }
+        .add-memory-section h2 { font-family: 'Caveat', cursive; font-size: 2.5rem; margin-top: 0; color: #d2691e; }
+        textarea { width: 100%; height: 100px; padding: 10px; font-family: 'Kalam', cursive; font-size: 1.2rem; border: 1px solid #ccc; border-radius: 5px; resize: none; margin-bottom: 15px; box-sizing: border-box; }
+        .add-memory-section button { background-color: #d2691e; color: white; border: none; padding: 10px 25px; font-family: 'Caveat', cursive; font-size: 1.5rem; cursor: pointer; border-radius: 5px; transition: background 0.3s; }
+
+        /* --- GAMES SECTION STYLES --- */
+        .games-grid { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; max-width: 1000px; margin-top: 30px; }
+        .game-card { background: #fff; padding: 25px; border-radius: 15px; box-shadow: 3px 6px 15px rgba(0,0,0,0.1); width: 300px; text-align: center; border: 2px dashed #d2691e; display: flex; flex-direction: column; justify-content: space-between; }
+        .game-card h3 { font-family: 'Caveat', cursive; font-size: 2.2rem; color: #c0392b; margin-top: 0; border-bottom: 2px dashed #eee; padding-bottom: 10px; }
+        .game-btn { background-color: #d2691e; color: white; border: none; padding: 12px 20px; font-family: 'Caveat', cursive; font-size: 1.5rem; cursor: pointer; border-radius: 8px; transition: background 0.3s, transform 0.1s; margin-top: 15px; width: 100%; }
+        .game-btn:hover { background-color: #a0522d; }
+        .game-btn:active { transform: scale(0.95); }
+        .game-result { font-size: 1.3rem; margin-top: 15px; min-height: 40px; font-weight: bold; color: #2c3e50; }
+        .rps-buttons { display: flex; justify-content: space-around; margin-top: 15px; }
+        .rps-btn { font-size: 2rem; background: #fdf6e3; border: 2px solid #e1b382; border-radius: 50%; width: 60px; height: 60px; cursor: pointer; transition: transform 0.2s; }
+        .rps-btn:hover { transform: scale(1.1); background: #f39c12; }
+        .tap-area { display: flex; justify-content: space-between; margin-top: 15px; }
+        .tap-btn { width: 45%; padding: 15px 0; font-size: 1.5rem; border-radius: 10px; border: none; color: white; cursor: pointer; font-family: 'Caveat', cursive; }
+        .tap-btn.jaya { background-color: #e84393; }
+        .tap-btn.jay { background-color: #0984e3; }
+        .tap-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #timer-display { font-size: 1.2rem; color: #c0392b; font-weight: bold; margin-bottom: 10px; }
+
+        /* --- CHAT BOX STYLES --- */
+        #chat-widget { position: fixed; bottom: 20px; right: 20px; width: 300px; background: #fff; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); display: flex; flex-direction: column; overflow: hidden; z-index: 1000; border: 2px dashed #d2691e; transform: translateY(100%); transition: transform 0.3s ease-in-out; }
+        #chat-widget.open { transform: translateY(0); }
+        #chat-header { background: #d2691e; color: #fff; padding: 15px; font-family: 'Caveat', cursive; font-size: 1.8rem; cursor: pointer; text-align: center; display: flex; justify-content: space-between; align-items: center; }
+        #chat-toggle-btn { position: fixed; bottom: 20px; right: 20px; background: #d2691e; color: #fff; border: none; border-radius: 50%; width: 60px; height: 60px; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 1001; display: none; }
+        #chat-messages { height: 250px; padding: 15px; overflow-y: auto; background-color: #fdf6e3; display: flex; flex-direction: column; gap: 10px; }
+        .chat-msg { max-width: 80%; padding: 8px 12px; border-radius: 10px; font-size: 1rem; line-height: 1.4; word-wrap: break-word; }
+        .msg-me { background: #e1b382; color: #fff; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg-them { background: #fff; color: #333; border: 1px solid #ccc; align-self: flex-start; border-bottom-left-radius: 2px; }
+        #chat-input-area { display: flex; padding: 10px; background: #fff; border-top: 1px solid #eee; }
+        #chat-input { flex-grow: 1; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-family: 'Kalam', cursive; outline: none; }
+        #chat-send-btn { background: #d2691e; color: white; border: none; padding: 8px 15px; margin-left: 5px; border-radius: 5px; cursor: pointer; font-family: 'Caveat', cursive; font-size: 1.2rem; }
+
+        @keyframes flipCoinAnim { 0% { transform: scale(1) rotateY(0deg); } 50% { transform: scale(1.5) rotateY(360deg); } 100% { transform: scale(1) rotateY(720deg); } }
+        .flipping { animation: flipCoinAnim 1s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="lock-screen">
+        <h1> Jay & Jaya's Memories</h1>
+        <p>Enter our secret password to unlock the memories...</p>
+        <div class="password-box">
+            <input type="password" id="password-input" placeholder="Password...">
+            <button class="unlock-btn" onclick="checkPassword()">Unlock</button>
+        </div>
+        <p id="error-msg">Oops! Wrong password. Try again.</p>
+    </div>
+
+    <div id="scrapbook-content">
+        <header>
+            <h1>For Jay & Jaya</h1>
+            <p>A collection of memories, saved by your Jaya ❤️</p>
+        </header>
+
+        <div class="countdown-container" id="birthday-timer">
+            <button class="edit-timer-btn" onclick="openTimerEdit()" title="Edit Timer">✏️</button>
+            <h3 id="timer-title">⏳ Countdown to Jay's Birthday! (May 30) 🎉</h3>
+            <div class="time-blocks" id="timer-blocks">
+                <div class="time-box"><span id="days">00</span><small>Days</small></div>
+                <div class="time-box"><span id="hours">00</span><small>Hours</small></div>
+                <div class="time-box"><span id="minutes">00</span><small>Mins</small></div>
+                <div class="time-box"><span id="seconds">00</span><small>Secs</small></div>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card jaya-card">
+                <h3>🌸 Jaya's Scoreboard</h3>
+                <div class="stat-row"><span>🥊 Fights Started:</span><div class="counter-controls"><button onclick="changeIndividualCount('jayaFights', -1)">-</button><span id="jayaFights-count">0</span><button onclick="changeIndividualCount('jayaFights', 1)">+</button></div></div>
+                <div class="stat-row"><span>🥺 Sorry's Said:</span><div class="counter-controls"><button onclick="changeIndividualCount('jayaSorrys', -1)">-</button><span id="jayaSorrys-count">0</span><button onclick="changeIndividualCount('jayaSorrys', 1)">+</button></div></div>
+            </div>
+
+            <div class="stat-card jay-card">
+                <h3>🦁 Jay's Scoreboard</h3>
+                <div class="stat-row"><span>🥊 Fights Started:</span><div class="counter-controls"><button onclick="changeIndividualCount('jayFights', -1)">-</button><span id="jayFights-count">0</span><button onclick="changeIndividualCount('jayFights', 1)">+</button></div></div>
+                <div class="stat-row"><span>🥺 Sorry's Said:</span><div class="counter-controls"><button onclick="changeIndividualCount('jaySorrys', -1)">-</button><span id="jaySorrys-count">0</span><button onclick="changeIndividualCount('jaySorrys', 1)">+</button></div></div>
+            </div>
+        </div>
+
+        <div class="scrapbook-grid" id="scrapbook-grid">
+            <div class="memory-card" data-id="mem1">
+                <div class="memory-date">The First Glimpse - 2023</div>
+                <img src="photo1.jpg" class="memory-img" alt="First Glimpse" onerror="this.style.display='none'">
+                <div class="memory-text">I first saw you from a far, looking out from my car. I took it so casually back then... I had no idea how important you were going to become to me.</div>
+            </div>
+            <div class="memory-card" data-id="mem2">
+                <div class="memory-date">The Leap of Faith - Feb 26, 2025</div>
+                <img src="photo2.jpg" class="memory-img" alt="Instagram Chat" onerror="this.style.display='none'">
+                <div class="memory-text">I found your Instagram. My heart was pounding, filled with so much fear and anxiety. But I took a deep breath and sent a message anyway. Best decision ever.</div>
+            </div>
+            <div class="memory-card" data-id="mem3">
+                <div class="memory-date">Early Conversations</div>
+                <img src="chat1.png" class="memory-img chat-img" alt="Chat Screenshot" onerror="this.style.display='none'">
+                <div class="memory-text">Reading back through these old messages makes me smile so much. This is how it all started!</div>
+            </div>
+            <div class="memory-card" data-id="mem4">
+                <div class="memory-date">Becoming "Jaya"</div>
+                <img src="photo3.jpg" class="memory-img" alt="Our Friendship" onerror="this.style.display='none'">
+                <div class="memory-text">After days of chatting, we became really good friends. It’s still going on, and somewhere along the way, I became "Jaya" to you. </div>
+            </div>
+            <div class="memory-card envelope-card" onclick="this.classList.toggle('opened')">
+                <div class="tap-hint">💌 Tap to Open</div>
+                <div class="memory-text"><strong>Surprise!</strong><br><br>I just wanted to hide a little extra note here to tell you how much I appreciate our friendship. I can't wait to add more memories to this page. <br><br>- Yours, Jaya</div>
+            </div>
+        </div>
+
+        <div class="add-memory-section">
+            <h2>Write a new memory...</h2>
+            <textarea id="newMemoryText" placeholder="Dear Jaya..."></textarea>
+            <br>
+            <button onclick="addMemory()">Pin Memory</button>
+        </div>
+
+        <div class="nav-group">
+            <button class="nav-button" style="background-color: #00b894;" onclick="goToGallery()">Gallery 🖼️</button>
+            <button class="nav-button" style="background-color: #c0392b;" onclick="goToGames()">Playzone 🎮</button>
+            <button class="nav-button" style="background-color: #8e44ad;" onclick="goToStory()">Our Story 📖</button>
+            <button class="nav-button" style="background-color: #e84393;" onclick="goToSlambook()">Jayanthi's Slam Book 🌸</button>
+            <button class="nav-button" style="background-color: #0984e3;" onclick="goToJaySlambook()">Jaya's Slam Book 🦁</button>
+            <button class="nav-button" style="background-color: #27ae60;" onclick="goToMeetup()">Meetup Timer ✈️</button>
+        </div>
+    </div>
+
+    <div id="gallery-content">
+        <header>
+            <h1 style="color: #00b894;">Our Gallery 🖼️</h1>
+            <p>Upload our favorite pictures here!</p>
+        </header>
+
+        <div class="nav-group">
+            <button class="nav-button" style="background-color: #f39c12;" onclick="goToScrapbook()">Memories 📸</button>
+            <button class="nav-button" style="background-color: #c0392b;" onclick="goToGames()">Playzone 🎮</button>
+            <button class="nav-button" style="background-color: #8e44ad;" onclick="goToStory()">Our Story 📖</button>
+        </div>
+
+        <div class="gallery-upload-card">
+            <h3 style="font-family: 'Caveat', cursive; font-size: 2.5rem; color: #00b894; margin-top: 0;">Add a New Photo</h3>
+            <input type="file" id="gallery-upload" accept="image/*">
+            <select id="gallery-person">
+                <option value="Together">👫 Both of us</option>
+                <option value="Jaya">🦁 Jay</option>
+                <option value="Jayanthi">🌸 Jaya</option>
+            </select>
+            <input type="text" id="gallery-caption" placeholder="Write a cute caption...">
+            <button class="gallery-upload-btn" onclick="processAndAddImage()">Pin to Gallery 📌</button>
+        </div>
+
+        <div class="gallery-grid" id="gallery-display-grid">
+            </div>
+    </div>
+
+    <div id="story-content">
+        <header>
+            <h1>🌸 A Beautiful Chapter 🌸</h1>
+            <p>Called “Jay & Jaya”</p>
+        </header>
+
+        <div class="nav-group">
+            <button class="nav-button" style="background-color: #f39c12;" onclick="goToScrapbook()">Memories 📸</button>
+            <button class="nav-button" style="background-color: #00b894;" onclick="goToGallery()">Gallery 🖼️</button>
+            <button class="nav-button" style="background-color: #c0392b;" onclick="goToGames()">Playzone 🎮</button>
+            <button class="nav-button" style="background-color: #e84393;" onclick="goToSlambook()">Jayanthi's Slam Book 🌸</button>
+            <button class="nav-button" style="background-color: #0984e3;" onclick="goToJaySlambook()">Jaya's Slam Book 🦁</button>
+            <button class="nav-button" style="background-color: #27ae60;" onclick="goToMeetup()">Meetup Timer ✈️</button>
+        </div>
+
+        <button id="edit-story-btn" class="edit-story-btn" onclick="toggleStoryEdit()">✏️ Edit Story</button>
+        <p style="color: #666; font-size: 1.1rem; display: none;" id="edit-hint-msg">You can now click anywhere on the story below to type and add new chapters! Click "Save" when done.</p>
+
+        <div class="story-container" id="editable-story-container">
+            <div class="story-section">
+                <h3>✨ The Beginning</h3>
+                <p>On a calm April morning (26/04/2025), a simple <span class="story-quote">"Hahaa… Good morning"</span> message started something very special.</p>
+                <p>It was not just a chat. It slowly became a space of comfort, care, teasing, motivation, and silent understanding. From the first <span class="story-quote">"All the best ✌️"</span>, there was encouragement. From the first exam discussion, there was trust.</p>
+                <p>Jaya was nervous about her exam — <br><span class="story-quote">"Yelaa rasav ani adagavadhu… results vachaka thelusthadi…"</span></p>
+                <p>And Jay replied with pure confidence — <br><span class="story-quote">"Nuvuu bhagaa rasintavuu… you will do your best."</span></p>
+                <span class="story-highlight">One worries. The other believes. That is how bonds grow.</span>
+            </div>
+
+            <div class="story-section">
+                <h3>📚 The Study Phase – Dreams & Determination</h3>
+                <p>Soon the conversations turned into Govt exam preparation, Physics Wallah classes, SSC & GATE discussions, Aptitude, Percentage, Time & Distance... and Structural Analysis (loads and forces on buildings 😉).</p>
+                <p>Jaya guided. Jay listened. Jay motivated. Jaya supported. They didn’t just talk about exams; they discussed life decisions.</p>
+                <p>Jaya said: <br><span class="story-quote">"Middle class life lo career kanna yedhi ekkuva kaadhu…"</span><br>That sentence carried maturity. Responsibility. Reality.</p>
+                <p>Jay wanted to prepare seriously. Jaya shared notes, ideas, strategies. They both wanted growth — not temporary happiness.</p>
+                <span class="story-highlight">It wasn’t competition. It was silent teamwork. 💛</span>
+            </div>
+
+            <div class="story-section">
+                <h3>🏥 The Tough Days – Care Without Conditions</h3>
+                <p>Then came real life. Jay’s grandmother had a fracture. Hospital visits. At the same time, Jaya had fever — 103°. Injections. No sleep at 2:30 AM. Exam the same day.</p>
+                <p>Still what happened? They asked about each other first.</p>
+                <p><span class="story-quote">"Grandma ki yelaa undhi?"</span><br><span class="story-quote">"Entii fever aaa?"</span><br><span class="story-quote">"Naa powers anni nikuu isthunaa…"</span></p>
+                <p>Even during pain, they joked about injections and dengue memories.</p>
+                <span class="story-highlight">That is not ordinary friendship. That is emotional safety.</span>
+            </div>
+
+            <div class="story-section">
+                <h3>🎬 Movie Talks & Fun Teasing</h3>
+                <p>Amid stress, they shared happiness too. Jaya’s all-time favourite movie: <em>Jana Gana Mana</em>. She said: <br><span class="story-quote">"Release ayyi chaala years ayindhi but it never gets old."</span><br>That line itself describes memories. Some things never get old. Some bonds too.</p>
+                <p>Then came marriage teasing: <br><span class="story-quote">"Bird in the cage anamata 😄"</span><br>And Jay laughing: <br><span class="story-quote">"Epuduu vadhu ammaa…"</span></p>
+                <span class="story-highlight">Comfortable teasing = Comfortable bond.</span>
+            </div>
+
+            <div class="story-section">
+                <h3>💭 The Deep Conversations</h3>
+                <p>One of the most special parts: When Jay called her "Jaya…"</p>
+                <p>Jaya said: <br><span class="story-quote">"Yevaru nannu jaya ani pilucharu… imagine chesukunna…"</span></p>
+                <p>That means something. A name sounds different when spoken by someone special.</p>
+            </div>
+
+            <div class="story-section">
+                <h3>🌿 Dreams Beyond Studies</h3>
+                <p>There were talks about: Editing channel "Drav", talents waiting for the right time, fear of wrong decisions, lack of interest in engineering, fear of not achieving goals.</p>
+                <p>Jay said: <br><span class="story-quote">"U have the talent… don’t worry… you got this."</span></p>
+                <p>Jaya said: <br><span class="story-quote">"Yentha efforts pettalo anni efforts pedathaa."</span></p>
+                <span class="story-highlight">This was not just chatting. This was two people trying to build their future — together but individually.</span>
+            </div>
+
+            <div class="story-section">
+                <h3>🌺 Temple & Belief</h3>
+                <p>Jaya spoke about her grandmother’s village and Pedhamma Swami temple. Faith. Family. Roots. She invited him to visit once.</p>
+                <span class="story-highlight">That shows something important — When someone includes you in their spiritual world, it means they trust you deeply.</span>
+            </div>
+
+            <div class="story-section">
+                <h3>💬 Daily Routine = Emotional Habit</h3>
+                <p><span class="story-quote">"Thinavaa?"</span> <span class="story-quote">"Em chesthunav?"</span> <span class="story-quote">"Busy aypoyava?"</span> <span class="story-quote">"Msg u later…"</span></p>
+                <p>These small messages? They are not small.</p>
+                <span class="story-highlight">They are care disguised as routine.</span>
+            </div>
+
+            <div class="story-section">
+                <h3>💞 What Was Their Bond?</h3>
+                <p>Not exactly friendship. Not just exam partners. It was:</p>
+                <p>🌸 Mutual respect<br>🌸 Emotional comfort<br>🌸 Light teasing<br>🌸 Deep understanding<br>🌸 Career encouragement<br>🌸 Silent attachment</p>
+                <p>A bond where: She worries. He reassures. He disappears. She understands. She overthinks. He motivates. Both dream bigger.</p>
+                <span class="story-highlight">That is rare.</span>
+            </div>
+
+            <div class="story-section highlight-section">
+                <h3>🌟 Greetings for Memory 🌟</h3>
+                <p>Dear Jay ,</p>
+                <p>May our efforts turn into success.<br>May our fears turn into confidence.<br>May our exams turn into achievements.<br>May our memories never fade.</p>
+                <p>May I always: <br>Support without ego <br>Care without expectation <br>Encourage without jealousy <br>Smile without reason</p>
+                <span class="story-highlight" style="font-size: 1.5rem; color: #d2691e; margin-top: 20px;">And may life always remind you of these simple, pure conversations that once made ordinary days feel special.</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="games-content">
+        <header>
+            <h1>The Playzone 🎮</h1>
+            <p>Because best friends need fun ways to settle silly debates! 🤪</p>
+        </header>
+
+        <div class="nav-group">
+            <button class="nav-button" style="background-color: #f39c12;" onclick="goToScrapbook()">Memories 📸</button>
+            <button class="nav-button" style="background-color: #00b894;" onclick="goToGallery()">Gallery 🖼️</button>
+            <button class="nav-button" style="background-color: #8e44ad;" onclick="goToStory()">Our Story 📖</button>
+        </div>
+
+        <div class="games-grid">
+            <div class="game-card"><h3>🍕 Who Pays for Snacks?</h3><p>Play RPS against the computer!</p><div class="rps-buttons"><button class="rps-btn" onclick="playRPS('rock')">✊</button><button class="rps-btn" onclick="playRPS('paper')">✋</button><button class="rps-btn" onclick="playRPS('scissors')">✌️</button></div><div id="rps-result" class="game-result">Waiting for your move...</div></div>
+            <div class="game-card"><h3>🤫 Never Have I Ever</h3><p>Read the prompt aloud!</p><div id="nhie-result" class="game-result" style="color: #e84393;">"Click the button!"</div><button class="game-btn" onclick="nextNHIE()">Next Question</button></div>
+            <div class="game-card"><h3>🤔 The Debate Settler</h3><p>Let the coin decide who is right!</p><div id="coin-result" class="game-result" style="font-size: 3rem;">🪙</div><button class="game-btn" onclick="flipCoin()">Flip the Coin!</button></div>
+            <div class="game-card">
+                <h3>⚡ Friendship War</h3>
+                <p>Who is the faster texter? Whoever taps the fastest in 10 seconds wins!</p>
+                <div id="timer-display">Ready? Press Start!</div>
+                <div class="tap-area">
+                    <button class="tap-btn jaya" id="tap-jaya-btn" disabled onclick="tapScore('jaya')">🌸 Jayanthi: <span id="jaya-tap-score">0</span></button>
+                    <button class="tap-btn jay" id="tap-jay-btn" disabled onclick="tapScore('jay')">🦁 Jaya: <span id="jay-tap-score">0</span></button>
+                </div>
+                <div id="tap-winner" class="game-result" style="font-size: 1.1rem; min-height: 20px;"></div>
+                <button class="game-btn" id="start-tap-btn" onclick="startTapGame()">Start Battle!</button>
+            </div>
+            <div class="game-card">
+                <h3>🥺 The "Sorry" Spinner</h3>
+                <p>Did someone mess up? Click the button to receive your friendly punishment!</p>
+                <div id="punishment-result" class="game-result" style="font-size: 1.2rem; color: #e74c3c;">(Awaiting sentence...)</div>
+                <button class="game-btn" onclick="spinPunishment()">Generate Punishment</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="slambook-content">
+        <header><h1>Jaya's Secret Slam Book 🌸</h1><p>Thoughts, feelings, and funny things about Jay.</p></header>
+        <div class="nav-group"><button class="nav-button" style="background-color: #f39c12;" onclick="goToScrapbook()">Memories 📸</button><button class="nav-button" style="background-color: #8e44ad;" onclick="goToStory()">Our Story 📖</button></div>
+        <div class="diary-book" id="slambook-lock-container" style="margin-top: 30px;"><div class="diary-cover"><div class="diary-cover-icon">🔐</div><h2 class="diary-title">Top Secret</h2><p>Only Jaya can open this book.</p><div class="diary-password-box"><input type="password" id="slambook-password-input" placeholder="Passcode..."><button onclick="unlockSlambook()">Open Book</button></div><p id="slambook-error-msg" style="color: #c0392b; display: none;">Oops! Wrong password.</p></div></div>
+        <div id="slambook-inner" style="display: none; width: 100%; flex-direction: column; align-items: center; margin-top: 30px;">
+            <div class="slam-form-card jaya-theme"><h3 style="font-family: 'Caveat'; font-size: 2.5rem; text-align: center; margin-top: 0;">Write a New Page about Jaya...</h3><div class="slam-field"><label>His current cutest habit?</label><input type="text" id="slam-q1"></div><div class="slam-field"><label>His most annoying habit? 🙄</label><input type="text" id="slam-q2"></div><div class="slam-field"><label>A secret message?</label><textarea id="slam-q3" rows="3"></textarea></div><div class="slam-field"><label>Rate him today (out of 10):</label><input type="number" id="slam-q4" min="1" max="10"></div><button class="slam-btn" onclick="saveSlambookEntry()">Pin to Slam Book 📌</button></div>
+            <h2 style="font-family: 'Caveat'; font-size: 3rem; color: #d2691e;">Previous Entries</h2><div class="slam-entries-grid jayanthi-theme" id="slam-entries-display"></div>
+        </div>
+    </div>
+
+    <div id="jay-slambook-content">
+        <header><h1>Jay's Secret Slam Book 🦁</h1><p>Thoughts, feelings, and funny things about Jaya.</p></header>
+        <div class="nav-group"><button class="nav-button" style="background-color: #f39c12;" onclick="goToScrapbook()">Memories 📸</button><button class="nav-button" style="background-color: #8e44ad;" onclick="goToStory()">Our Story 📖</button></div>
+        <div class="diary-book" id="jay-slambook-lock-container" style="margin-top: 30px;"><div class="diary-cover"><div class="diary-cover-icon">🔐</div><h2 class="diary-title">Top Secret</h2><p>Only Jay can open this book.</p><div class="diary-password-box"><input type="password" id="jay-slambook-password-input" placeholder="Passcode..."><button onclick="unlockJaySlambook()">Open Book</button></div><p id="jay-slambook-error-msg" style="color: #c0392b; display: none;">Oops! Wrong password.</p></div></div>
+        <div id="jay-slambook-inner" style="display: none; width: 100%; flex-direction: column; align-items: center; margin-top: 30px;">
+            <div style="margin-bottom: 30px; padding: 15px 30px; background: rgba(255,255,255,0.9); border: 2px dashed #0984e3; border-radius: 15px; width: 90%; max-width: 600px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1);"><h4 style="font-family: 'Caveat', cursive; font-size: 2rem; margin: 0 0 10px 0; color: #0984e3;">Change Secret Password</h4><div style="display: flex; gap: 10px; justify-content: center;"><input type="password" id="new-jay-password" placeholder="New Password..." style="padding: 8px 12px; font-size: 1.1rem; font-family: 'Kalam', cursive; border-radius: 5px; border: 1px solid #ccc; outline: none;"><button onclick="changeJayPassword()" style="background: #0984e3; color: white; border: none; padding: 8px 15px; border-radius: 5px; font-family: 'Caveat', cursive; font-size: 1.2rem; cursor: pointer;">Update</button></div><p id="jay-pwd-msg" style="color: #27ae60; font-size: 1.1rem; display: none; margin-top: 10px; font-weight: bold;">Password updated successfully!</p></div>
+            <div class="slam-form-card jay-theme"><h3 style="font-family: 'Caveat'; font-size: 2.5rem; text-align: center; margin-top: 0;">Write a New Page about Jayanthi...</h3><div class="slam-field"><label>Her current cutest habit?</label><input type="text" id="jay-slam-q1"></div><div class="slam-field"><label>Her most annoying habit? 🙄</label><input type="text" id="jay-slam-q2"></div><div class="slam-field"><label>A secret message?</label><textarea id="jay-slam-q3" rows="3"></textarea></div><div class="slam-field"><label>Rate her today (out of 10):</label><input type="number" id="jay-slam-q4" min="1" max="10"></div><button class="slam-btn" onclick="saveJaySlambookEntry()">Pin to Slam Book 📌</button></div>
+            <h2 style="font-family: 'Caveat'; font-size: 3rem; color: #d2691e;">Previous Entries</h2><div class="slam-entries-grid jay-theme" id="jay-slam-entries-display"></div>
+        </div>
+    </div>
+
+    <div id="meetup-content">
+        <header><h1 style="color: #27ae60;">The Grand Meetup ✈️</h1><p>The day we finally say "Hi" in person!</p></header>
+        <div class="nav-group"><button class="nav-button" style="background-color: #f39c12;" onclick="goToScrapbook()">Memories 📸</button><button class="nav-button" style="background-color: #8e44ad;" onclick="goToStory()">Our Story 📖</button></div>
+        <div class="countdown-container" id="meetup-timer-container" style="transform: rotate(0deg); max-width: 650px; width: 90%; margin-top: 40px; border-color: #2ecc71; background: #e8f8f5;">
+            <h3 id="meetup-timer-title" style="color: #27ae60; font-size: 2.5rem;">⏳ Countdown to Feb 26, 2028 ✈️</h3>
+            <div class="time-blocks" id="meetup-timer-blocks">
+                <div class="time-box" style="background: #2ecc71;"><span id="m-days">00</span><small>Days</small></div><div class="time-box" style="background: #2ecc71;"><span id="m-hours">00</span><small>Hours</small></div><div class="time-box" style="background: #2ecc71;"><span id="m-minutes">00</span><small>Mins</small></div><div class="time-box" style="background: #2ecc71;"><span id="m-seconds">00</span><small>Secs</small></div>
+            </div>
+        </div>
+        <div class="story-section" style="max-width: 650px; margin-top: 30px; background: rgba(255,255,255,0.9); border: 2px dashed #27ae60;">
+            <p style="font-size: 1.8rem; font-family: 'Caveat', cursive; color: #2c3e50; line-height: 1.5; margin: 0;">"No matter the distance, the countdown is ticking. From typing messages on a screen to finally standing in front of each other... the wait will be worth it." 💛</p>
+        </div>
+    </div>
+
+    <div id="timer-edit-modal">
+        <div class="timer-edit-box">
+            <h3>Edit Countdown Timer</h3>
+            <p style="font-family: 'Kalam', cursive; color: #666; margin-bottom: 15px;">Update the timer for whoever's special day is coming next!</p>
+            <input type="text" id="edit-timer-title" class="timer-edit-input" placeholder="E.g., Countdown to Jayanthi's Birthday! 🌸">
+            <input type="date" id="edit-timer-date" class="timer-edit-input">
+            <div style="display: flex; justify-content: center; gap: 10px;">
+                <button class="timer-action-btn cancel" onclick="closeTimerEdit()">Cancel</button>
+                <button class="timer-action-btn" onclick="saveTimerEdit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <button id="chat-toggle-btn" onclick="toggleChat()">💬</button>
+    <div id="chat-widget"><div id="chat-header" onclick="toggleChat()"><span>💬 Our Chat</span><span>▼</span></div><div id="chat-messages"><div class="chat-msg msg-them">Hey! Welcome to our private chat. ❤️</div></div><div id="chat-input-area"><input type="text" id="chat-input" placeholder="Say something nice..."><button id="chat-send-btn" onclick="sendChatMessage()">Send</button></div></div>
+
+    <script>
+        // --- DATA VARIABLES ---
+        let indvCounts = JSON.parse(localStorage.getItem('jayIndvCountsV2')) || { jayaFights: 0, jayFights: 0, jayaSorrys: 0, jaySorrys: 0 };
+        let allComments = JSON.parse(localStorage.getItem('jayComments')) || {};
+        let slambookEntries = JSON.parse(localStorage.getItem('jayaSlambook')) || [];
+        let jaySlambookEntries = JSON.parse(localStorage.getItem('jaySlambookData')) || [];
+        let galleryImages = JSON.parse(localStorage.getItem('jayaGalleryData')) || [];
+        let birthdayInterval;
+
+        // --- PAGE NAVIGATION ---
+        function hideAllPages() {
+            document.getElementById('scrapbook-content').style.display = 'none';
+            document.getElementById('story-content').style.display = 'none';
+            document.getElementById('games-content').style.display = 'none';
+            document.getElementById('slambook-content').style.display = 'none';
+            document.getElementById('jay-slambook-content').style.display = 'none';
+            document.getElementById('meetup-content').style.display = 'none';
+            document.getElementById('gallery-content').style.display = 'none';
+        }
+
+        function goToGames() { hideAllPages(); document.getElementById('games-content').style.display = 'flex'; window.scrollTo(0, 0); }
+        function goToScrapbook() { hideAllPages(); document.getElementById('scrapbook-content').style.display = 'flex'; window.scrollTo(0, 0); }
+        function goToStory() { hideAllPages(); document.getElementById('story-content').style.display = 'flex'; window.scrollTo(0, 0); }
+        function goToMeetup() { hideAllPages(); document.getElementById('meetup-content').style.display = 'flex'; window.scrollTo(0, 0); }
+        function goToGallery() { hideAllPages(); document.getElementById('gallery-content').style.display = 'flex'; renderGallery(); window.scrollTo(0, 0); }
+        
+        function goToSlambook() { 
+            hideAllPages(); document.getElementById('slambook-content').style.display = 'flex'; 
+            document.getElementById('slambook-inner').style.display = document.getElementById('slambook-lock-container').style.display === 'none' ? 'flex' : 'none';
+            window.scrollTo(0, 0); 
+        }
+
+        function goToJaySlambook() { 
+            hideAllPages(); document.getElementById('jay-slambook-content').style.display = 'flex'; 
+            document.getElementById('jay-slambook-inner').style.display = document.getElementById('jay-slambook-lock-container').style.display === 'none' ? 'flex' : 'none';
+            window.scrollTo(0, 0); 
+        }
+
+        // --- MAIN PASSWORD CHECK & INIT ---
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            if (input === "3052912") { unlockScrapbook(); } else { document.getElementById('error-msg').style.display = 'block'; }
+        }
+        document.getElementById("password-input").addEventListener("keypress", function(e) { if (e.key === "Enter") { e.preventDefault(); checkPassword(); } });
+
+        function unlockScrapbook() {
+            startCountdown(); startMeetupCountdown(); updateIndividualCountsUI(); loadStoryContent();
+            document.getElementById('lock-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('scrapbook-content').style.display = 'flex';
+                document.body.style.overflow = 'auto'; 
+                document.getElementById('chat-toggle-btn').style.display = 'block'; 
+                loadChatMessages(); 
+            }, 800); 
+        }
+
+        // --- GALLERY LOGIC ---
+        function processAndAddImage() {
+            const fileInput = document.getElementById('gallery-upload');
+            const caption = document.getElementById('gallery-caption').value.trim();
+            const personTag = document.getElementById('gallery-person').value;
+
+            if (!fileInput.files || !fileInput.files[0]) { alert('Please select an image first!'); return; }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 500; 
+                    let width = img.width; let height = img.height;
+                    if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+                    canvas.width = width; canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    try {
+                        galleryImages.unshift({ src: dataUrl, caption: caption, tag: personTag, date: new Date().toLocaleDateString() });
+                        localStorage.setItem('jayaGalleryData', JSON.stringify(galleryImages));
+                        fileInput.value = ''; document.getElementById('gallery-caption').value = '';
+                        renderGallery();
+                    } catch (error) { alert("Storage is full! Please delete some old pictures."); }
+                }
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function renderGallery() {
+            const container = document.getElementById('gallery-display-grid'); container.innerHTML = '';
+            if(galleryImages.length === 0) { container.innerHTML = "<p style='font-size: 1.5rem; color:#888; font-family: Kalam'>No photos yet! Upload your first memory above.</p>"; return; }
+            galleryImages.forEach(imgData => {
+                const card = document.createElement('div'); card.className = 'photo-card';
+                card.innerHTML = `<div class="photo-tag">${imgData.tag}</div><img src="${imgData.src}" alt="Gallery Image"><div class="photo-caption">${imgData.caption}</div><small style="color:#aaa; font-size:0.8rem; font-family:sans-serif">${imgData.date}</small>`;
+                container.appendChild(card);
+            });
+        }
+
+        // --- STORY EDIT LOGIC ---
+        function loadStoryContent() {
+            const savedStory = localStorage.getItem('jayaStoryHtml');
+            if (savedStory) { document.getElementById('editable-story-container').innerHTML = savedStory; }
+        }
+
+        function toggleStoryEdit() {
+            const container = document.getElementById('editable-story-container');
+            const btn = document.getElementById('edit-story-btn');
+            const hint = document.getElementById('edit-hint-msg');
+
+            if (container.isContentEditable) {
+                container.contentEditable = "false"; container.classList.remove('editing-mode'); btn.innerHTML = "✏️ Edit Story"; btn.classList.remove('saving'); hint.style.display = 'none';
+                localStorage.setItem('jayaStoryHtml', container.innerHTML);
+            } else {
+                container.contentEditable = "true"; container.classList.add('editing-mode'); btn.innerHTML = "💾 Save Story"; btn.classList.add('saving'); hint.style.display = 'block'; container.focus();
+            }
+        }
+
+        // --- DYNAMIC BIRTHDAY TIMER LOGIC ---
+        function loadTimerData() { return JSON.parse(localStorage.getItem('jayaTimerData')) || { title: "⏳ Countdown to Jay's Birthday! (May 30) 🎉", date: "2026-05-30" }; }
+        function startCountdown() {
+            if (birthdayInterval) clearInterval(birthdayInterval);
+            let timerData = loadTimerData();
+            document.getElementById("timer-title").innerHTML = timerData.title;
+            document.getElementById("timer-blocks").style.display = "flex";
+            const [y, m, d] = timerData.date.split("-"); const countDownDate = new Date(y, m - 1, d, 0, 0, 0).getTime();
+            birthdayInterval = setInterval(function() {
+                const now = new Date().getTime(); const distance = countDownDate - now;
+                if (distance < 0) { clearInterval(birthdayInterval); document.getElementById("timer-title").innerHTML = "🎉 TODAY IS THE DAY! 🎂❤️"; document.getElementById("timer-blocks").style.display = "none"; return; }
+                document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+                document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                document.getElementById("minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                document.getElementById("seconds").innerText = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
+            }, 1000);
+        }
+        function openTimerEdit() { let tData = loadTimerData(); document.getElementById('edit-timer-title').value = tData.title; document.getElementById('edit-timer-date').value = tData.date; document.getElementById('timer-edit-modal').style.display = 'flex'; }
+        function closeTimerEdit() { document.getElementById('timer-edit-modal').style.display = 'none'; }
+        function saveTimerEdit() {
+            const title = document.getElementById('edit-timer-title').value.trim(); const date = document.getElementById('edit-timer-date').value;
+            if(!title || !date) return alert("Please provide both Title and Date!");
+            localStorage.setItem('jayTimerData', JSON.stringify({ title, date })); closeTimerEdit(); startCountdown();
+        }
+
+        // --- MEETUP TIMER LOGIC ---
+        function startMeetupCountdown() {
+            const countDownDate = new Date("Feb 26, 2028 00:00:00").getTime();
+            setInterval(function() {
+                const now = new Date().getTime(); const distance = countDownDate - now;
+                document.getElementById("m-days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+                document.getElementById("m-hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                document.getElementById("m-minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                document.getElementById("m-seconds").innerText = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
+            }, 1000);
+        }
+
+        // --- GAMES LOGIC ---
+        function playRPS(p) {
+            const choices = ['rock', 'paper', 'scissors']; const b = choices[Math.floor(Math.random() * 3)]; const e = { rock: '✊', paper: '✋', scissors: '✌️' };
+            let r = ""; if (p === b) r = "It's a Tie! You both pay half. 🤝"; else if ((p==='rock'&&b==='scissors') || (p==='paper'&&b==='rock') || (p==='scissors'&&b==='paper')) r = "You Win! They buy snacks! 🍿🎉"; else r = "You Lose! Wallet out! 💸😭";
+            document.getElementById('rps-result').innerHTML = `You: ${e[p]} &nbsp;vs&nbsp; Them: ${e[b]}<br><span style="color:#c0392b; font-weight:bold; display:block;">${r}</span>`;
+        }
+        function nextNHIE() { document.getElementById('nhie-result').innerText = `"Never have I ever ${["...taken a screenshot of our chat.", "...muted notifications because they texted too much.", "...eaten the snack I promised I was saving.", "...lied about being 'almost there'.", "...read text from the notification bar."][Math.floor(Math.random() * 5)]}"`; }
+        function flipCoin() {
+            const cr = document.getElementById('coin-result'); cr.classList.remove('flipping'); cr.innerText = "🪙"; void cr.offsetWidth; cr.classList.add('flipping');
+            setTimeout(() => { cr.innerHTML = Math.random() < 0.5 ? "<span style='color: #e84393'>🌸 Jaya is Right!</span>" : "<span style='color: #0984e3'>🦁 Jay is Right!</span>"; }, 1000); 
+        }
+
+        let tapScores = { jaya: 0, jay: 0 }; let tapInterval; let tapTimeLeft = 10;
+        function startTapGame() {
+            tapScores = { jaya: 0, jay: 0 }; tapTimeLeft = 10;
+            document.getElementById('jaya-tap-score').innerText = '0'; document.getElementById('jay-tap-score').innerText = '0';
+            document.getElementById('tap-winner').innerText = ''; document.getElementById('timer-display').innerText = `Time left: ${tapTimeLeft}s`;
+            document.getElementById('tap-jaya-btn').disabled = false; document.getElementById('tap-jay-btn').disabled = false; document.getElementById('start-tap-btn').disabled = true;
+            tapInterval = setInterval(() => {
+                tapTimeLeft--; document.getElementById('timer-display').innerText = `Time left: ${tapTimeLeft}s`;
+                if (tapTimeLeft <= 0) { clearInterval(tapInterval); endTapGame(); }
+            }, 1000);
+        }
+        function tapScore(player) { tapScores[player]++; document.getElementById(`${player}-tap-score`).innerText = tapScores[player]; }
+        function endTapGame() {
+            document.getElementById('tap-jaya-btn').disabled = true; document.getElementById('tap-jay-btn').disabled = true; document.getElementById('start-tap-btn').disabled = false; document.getElementById('start-tap-btn').innerText = "Play Again!"; document.getElementById('timer-display').innerText = "Game Over!";
+            let resultText = "";
+            if (tapScores.jaya > tapScores.jay) resultText = "🌸 Jaya Wins! Better luck next time Jay! 😜";
+            else if (tapScores.jay > tapScores.jaya) resultText = "🦁 Jay Wins! Jaya owes a treat! 🍦";
+            else resultText = "It's a tie! True bestie behavior! 🤝";
+            document.getElementById('tap-winner').innerHTML = resultText;
+        }
+
+        const punishments = ["Buy the other person their favorite snack! 🍫", "Write an appreciation text right now! 📝", "Say 'I am sorry' 5 times fast! 🤪", "Pay a 50rs 'Sorry Penalty'! 💸", "You are forgiven... just this one time! 😇", "Send an embarrassing selfie! 📸", "Treat for the next chai! ☕"];
+        function spinPunishment() {
+            const resultBox = document.getElementById('punishment-result'); resultBox.innerText = "Thinking..."; resultBox.style.color = "#888";
+            let shuffles = 0;
+            const shuffleInterval = setInterval(() => {
+                resultBox.innerText = punishments[Math.floor(Math.random() * punishments.length)]; shuffles++;
+                if (shuffles > 10) { clearInterval(shuffleInterval); resultBox.style.color = "#c0392b"; }
+            }, 100);
+        }
+
+        // --- INDIVIDUAL COUNTER LOGIC ---
+        function updateIndividualCountsUI() { document.getElementById('jayaFights-count').innerText = indvCounts.jayaFights; document.getElementById('jayaSorrys-count').innerText = indvCounts.jayaSorrys; document.getElementById('jayFights-count').innerText = indvCounts.jayFights; document.getElementById('jaySorrys-count').innerText = indvCounts.jaySorrys; }
+        function changeIndividualCount(t, a) { indvCounts[t] += a; if (indvCounts[t] < 0) indvCounts[t] = 0; localStorage.setItem('jayaIndvCountsV2', JSON.stringify(indvCounts)); updateIndividualCountsUI(); }
+
+        // --- SLAM BOOK LOGIC ---
+        function unlockSlambook() { if(document.getElementById('slambook-password-input').value === "Jayaraj") { document.getElementById('slambook-lock-container').style.display = 'none'; document.getElementById('slambook-inner').style.display = 'flex'; renderAllSlambookEntries(); } }
+        function saveSlambookEntry() {
+            const q1=document.getElementById('slam-q1').value, q2=document.getElementById('slam-q2').value, q3=document.getElementById('slam-q3').value, q4=document.getElementById('slam-q4').value;
+            slambookEntries.unshift({ date: new Date().toLocaleDateString(), cutestHabit: q1, annoyingHabit: q2, secretMsg: q3, rating: q4 }); localStorage.setItem('jayaSlambook', JSON.stringify(slambookEntries)); renderAllSlambookEntries();
+        }
+        function renderAllSlambookEntries() { /* Handled previously */ }
+
+        function unlockJaySlambook() { if(document.getElementById('jay-slambook-password-input').value === (localStorage.getItem('jaySlambookPwd') || "JayOnly")) { document.getElementById('jay-slambook-lock-container').style.display = 'none'; document.getElementById('jay-slambook-inner').style.display = 'flex'; } }
+
+        // --- DYNAMIC MEMORY LOGIC & COMMENTS ---
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll('.memory-card[data-id]').forEach(card => injectCommentUI(card, card.getAttribute('data-id')));
+            (JSON.parse(localStorage.getItem("jayaMemories")) || []).forEach(mem => renderMemory(mem.id || 'mem-'+Math.random().toString(36).substr(2,9), mem.date, mem.text));
+        });
+
+        function injectCommentUI(parentElement, memoryId) {
+            if(parentElement.querySelector('.comments-section')) return;
+            const commentSec = document.createElement("div"); commentSec.className = "comments-section";
+            commentSec.innerHTML = `<div class="comment-list" id="comments-${memoryId}"></div><div class="comment-input-area"><input type="text" placeholder="Add a reply..." id="input-${memoryId}"><button onclick="postComment('${memoryId}')">Post</button></div>`;
+            parentElement.appendChild(commentSec);
+            if (allComments[memoryId]) allComments[memoryId].forEach(text => renderComment(memoryId, text));
+        }
+
+        function postComment(memoryId) {
+            const text = document.getElementById('input-' + memoryId).value.trim(); if(!text) return;
+            if(!allComments[memoryId]) allComments[memoryId] = [];
+            allComments[memoryId].push(text); localStorage.setItem('jayaComments', JSON.stringify(allComments));
+            document.getElementById('input-' + memoryId).value = ''; renderComment(memoryId, text);
+        }
+
+        function renderComment(memoryId, text) {
+            const list = document.getElementById('comments-' + memoryId); if(!list) return;
+            const div = document.createElement('div'); div.className = 'comment-item'; div.innerHTML = `<strong>Reply:</strong> ${text}`; 
+            list.appendChild(div); list.scrollTop = list.scrollHeight; 
+        }
+
+        function addMemory() {
+            const text = document.getElementById("newMemoryText").value.trim(); if (text === "") { alert("Please write a message first!"); return; }
+            const dateString = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            const newMemId = 'mem-' + Date.now(); 
+            let customMemories = JSON.parse(localStorage.getItem("jayaMemories")) || [];
+            customMemories.push({ id: newMemId, date: dateString, text: text });
+            localStorage.setItem("jayaMemories", JSON.stringify(customMemories));
+            renderMemory(newMemId, dateString, text); document.getElementById("newMemoryText").value = "";
+        }
+
+        function renderMemory(memoryId, date, text) {
+            const card = document.createElement("div"); card.className = "memory-card"; card.setAttribute('data-id', memoryId);
+            card.innerHTML = `<div class="memory-date">${date}</div><div class="memory-text">${text}</div>`;
+            injectCommentUI(card, memoryId);
+            document.getElementById("scrapbook-grid").insertBefore(card, document.querySelector('.envelope-card'));
+        }
+
+        // --- CHAT LOGIC ---
+        function toggleChat() {
+            const widget = document.getElementById('chat-widget'); const btn = document.getElementById('chat-toggle-btn');
+            if (widget.classList.contains('open')) { widget.classList.remove('open'); btn.style.display = 'block'; } 
+            else { widget.classList.add('open'); btn.style.display = 'none'; scrollToBottom(); }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input'); const text = input.value.trim(); if (text === "") return;
+            renderChatMessage(text, 'msg-me');
+            let chats = JSON.parse(localStorage.getItem("jayaChats")) || [];
+            chats.push({ text: text, sender: 'msg-me' }); localStorage.setItem("jayaChats", JSON.stringify(chats));
+            input.value = ''; scrollToBottom();
+        }
+
+        document.getElementById("chat-input").addEventListener("keypress", function(e) { if(e.key==="Enter"){e.preventDefault();sendChatMessage();} });
+
+        function renderChatMessage(text, senderClass) {
+            const chatBox = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div'); msgDiv.className = `chat-msg ${senderClass}`; msgDiv.innerText = text;
+            chatBox.appendChild(msgDiv);
+        }
+
+        function loadChatMessages() {
+            const chatBox = document.getElementById('chat-messages');
+            chatBox.innerHTML = '<div class="chat-msg msg-them">Hey! Welcome to our private chat. ❤️</div>';
+            (JSON.parse(localStorage.getItem("jayaChats")) || []).forEach(chat => renderChatMessage(chat.text, chat.sender));
+            scrollToBottom();
+        }
+        function scrollToBottom() { const chatBox = document.getElementById('chat-messages'); chatBox.scrollTop = chatBox.scrollHeight; }
+    </script>
+</body>
+</html>
